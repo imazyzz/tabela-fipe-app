@@ -1,0 +1,28 @@
+# Segredos
+.env
+.env.local
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Node / Next
+node_modules/
+.next/
+tsconfig.tsbuildinfo
+
+# Claude Code (config local da maquina)
+.claude/settings.local.json
+
+# Dataset fipeX: arquivos derivados que passam do limite de 100 MB por arquivo
+# do GitHub. Sao a concatenacao dos dumps mensais em fipex/2026/, que ESTAO
+# versionados. Para recriar: ./fetch_fipex.sh
+fipex/fipex-prices-latest.csv
+fipex/fipex-prices-latest.parquet
+fipex/fipex-prices-latest-merged.csv
+fipex/fipex-prices-latest-merged.parquet
+fipex/.cache/
+
+# macOS
+.DS_Store

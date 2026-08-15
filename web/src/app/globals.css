@@ -1,0 +1,521 @@
+/*
+ * Paleta e chrome.
+ *
+ * Os oito slots categóricos são a ordem validada do guia de visualização:
+ * validador rodado nos cinco primeiros slots, claro e escuro, todas as
+ * checagens passando (pior par adjacente CVD ΔE 9,1 claro / 8,4 escuro).
+ * O tema escuro tem os MESMOS oito matizes re-escalonados para a superfície
+ * escura — não é uma inversão automática.
+ *
+ * No tema claro, aqua/amarelo/magenta ficam abaixo de 3:1 contra a superfície.
+ * A regra de alívio é obrigatória e está cumprida: rótulos diretos visíveis em
+ * toda série e uma tabela com todos os valores.
+ */
+
+:root {
+  color-scheme: light;
+
+  --superficie: #fcfcfb;
+  --plano: #f9f9f7;
+  --tinta: #0b0b0b;
+  --tinta-2: #52514e;
+  --tinta-suave: #898781;
+  --grade: #e1e0d9;
+  --linha-base: #c3c2b7;
+  --borda: rgba(11, 11, 11, 0.1);
+
+  --serie-1: #2a78d6;
+  --serie-2: #eb6834;
+  --serie-3: #1baf7a;
+  --serie-4: #eda100;
+  --serie-5: #e87ba4;
+  --serie-6: #008300;
+  --serie-7: #4a3aa7;
+  --serie-8: #e34948;
+
+  --sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme='light'])) {
+    color-scheme: dark;
+
+    --superficie: #1a1a19;
+    --plano: #0d0d0d;
+    --tinta: #ffffff;
+    --tinta-2: #c3c2b7;
+    --tinta-suave: #898781;
+    --grade: #2c2c2a;
+    --linha-base: #383835;
+    --borda: rgba(255, 255, 255, 0.1);
+
+    --serie-1: #3987e5;
+    --serie-2: #d95926;
+    --serie-3: #199e70;
+    --serie-4: #c98500;
+    --serie-5: #d55181;
+    --serie-6: #008300;
+    --serie-7: #9085e9;
+    --serie-8: #e66767;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --superficie: #1a1a19;
+  --plano: #0d0d0d;
+  --tinta: #ffffff;
+  --tinta-2: #c3c2b7;
+  --tinta-suave: #898781;
+  --grade: #2c2c2a;
+  --linha-base: #383835;
+  --borda: rgba(255, 255, 255, 0.1);
+
+  --serie-1: #3987e5;
+  --serie-2: #d95926;
+  --serie-3: #199e70;
+  --serie-4: #c98500;
+  --serie-5: #d55181;
+  --serie-6: #008300;
+  --serie-7: #9085e9;
+  --serie-8: #e66767;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--plano);
+  color: var(--tinta);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.pagina {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 20px 72px;
+}
+
+.cabecalho h1 {
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0 0 4px;
+  letter-spacing: -0.01em;
+}
+
+.cabecalho p {
+  margin: 0 0 24px;
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------- filtros
+   Uma linha só, acima de tudo que ela filtra. */
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  padding: 16px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.campo-modelo { flex: 1 1 300px; }
+
+.campo label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+
+.campo select {
+  font-family: inherit;
+  font-size: 14px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--borda);
+  background: var(--plano);
+  color: var(--tinta);
+  max-width: 100%;
+  min-height: 36px;
+}
+
+.campo select:disabled { opacity: 0.45; }
+
+.campo select:focus-visible {
+  outline: 2px solid var(--serie-1);
+  outline-offset: 1px;
+}
+
+.botao {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 18px;
+  min-height: 36px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: var(--serie-1);
+  color: #fff;
+  cursor: pointer;
+}
+
+.botao:focus-visible { outline: 2px solid var(--tinta); outline-offset: 2px; }
+
+.aviso-js {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--tinta-suave);
+}
+
+/* --------------------------------------------------------------- cartão */
+
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  margin-bottom: 6px;
+}
+
+.resumo h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+  flex: 1 1 auto;
+}
+
+.resumo-meta {
+  font-size: 13px;
+  color: var(--tinta-2);
+  margin: 0 0 20px;
+}
+
+/* Figura-herói: proporcional, nunca tabular. */
+.valor-hoje {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.valor-hoje-rotulo {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--tinta-2);
+  letter-spacing: 0;
+}
+
+/* --------------------------------------------------------------- gráfico */
+
+.grafico { margin: 0; }
+
+.grafico-descricao {
+  font-size: 13px;
+  color: var(--tinta-2);
+  margin-bottom: 14px;
+}
+
+.grafico-svg {
+  display: block;
+  height: auto;
+  overflow: visible;
+  font-family: var(--sans);
+}
+
+.grade line {
+  stroke: var(--grade);
+  stroke-width: 1;
+}
+
+.linha-base {
+  stroke: var(--linha-base);
+  stroke-width: 1;
+}
+
+.eixo-texto text {
+  fill: var(--tinta-suave);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.serie-linha {
+  fill: none;
+  stroke: var(--cor-serie);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.serie-ponta {
+  fill: var(--cor-serie);
+  stroke: var(--superficie);
+  stroke-width: 2;
+}
+
+.rotulo-chave {
+  stroke: var(--cor-serie);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* Texto nunca veste a cor do dado: a identidade vem do traço ao lado. */
+.rotulo-direto {
+  fill: var(--tinta);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.grafico-svg:focus-visible {
+  outline: 2px solid var(--serie-1);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Sem JavaScript, o destaque no hover é o que resta de interação: passar sobre
+   uma linha apaga as outras. Com o cursor ligado a régua faz melhor, então a
+   regra sai — daí o :not(.com-cursor), que o script adiciona ao iniciar. */
+.grafico:not(.com-cursor) .grafico-svg:hover .serie {
+  opacity: 0.28;
+  transition: opacity 0.12s;
+}
+.grafico:not(.com-cursor) .grafico-svg:hover .serie:hover { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .grafico:not(.com-cursor) .grafico-svg:hover .serie { transition: none; }
+}
+
+/* ---------------------------------------------------- cursor e tooltip */
+
+.grafico-area { position: relative; }
+
+/* Elementos SVG não aceitam o atributo `hidden` nas tipagens do React, então a
+   camada do cursor liga e desliga por classe. */
+.oculto { display: none; }
+
+.cursor-regua {
+  stroke: var(--tinta-suave);
+  stroke-width: 1;
+}
+
+/* Anel na cor da superfície: o ponto continua legível onde cruza uma linha. */
+.cursor-ponto {
+  fill: var(--cor-serie);
+  stroke: var(--superficie);
+  stroke-width: 2;
+}
+
+.dica {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  min-width: 168px;
+  padding: 10px 12px;
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: 9px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.dica[hidden] { display: none; }
+
+.dica-mes {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tinta-2);
+  margin-bottom: 7px;
+}
+
+.dica-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.dica-linha {
+  display: grid;
+  grid-template-columns: 14px auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Chave é um traço, não um quadrado: na densidade do tooltip um bloco cheio é
+   tinta com peso de dado fazendo trabalho de rótulo. */
+.dica-chave {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cor-serie);
+}
+
+/* O valor lidera; o nome da série acompanha — a hierarquia da legenda invertida. */
+.dica-nome {
+  font-size: 12px;
+  color: var(--tinta-2);
+  white-space: nowrap;
+}
+
+.dica-valor {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tinta);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------- legenda */
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+}
+
+.legenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--tinta-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.legenda-chave {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cor-serie);
+  flex: none;
+}
+
+/* Mapa slot → cor. Um só lugar, usado por legenda, linha, ponta e rótulo. */
+[data-slot='0'] { --cor-serie: var(--serie-1); }
+[data-slot='1'] { --cor-serie: var(--serie-2); }
+[data-slot='2'] { --cor-serie: var(--serie-3); }
+[data-slot='3'] { --cor-serie: var(--serie-4); }
+[data-slot='4'] { --cor-serie: var(--serie-5); }
+[data-slot='5'] { --cor-serie: var(--serie-6); }
+[data-slot='6'] { --cor-serie: var(--serie-7); }
+[data-slot='7'] { --cor-serie: var(--serie-8); }
+
+/* --------------------------------------------------------------- tabela */
+
+.tabela-caixa {
+  margin-top: 24px;
+  border-top: 1px solid var(--borda);
+  padding-top: 16px;
+}
+
+.tabela-caixa summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+
+.tabela-dica { font-weight: 400; color: var(--tinta-suave); }
+
+.tabela-rolagem {
+  overflow-x: auto;
+  max-height: 420px;
+  overflow-y: auto;
+  margin-top: 14px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+}
+
+.tabela {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela th,
+.tabela td {
+  padding: 6px 14px;
+  text-align: right;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--borda);
+}
+
+.tabela thead th {
+  position: sticky;
+  top: 0;
+  background: var(--superficie);
+  color: var(--tinta-2);
+  font-weight: 500;
+  text-align: right;
+}
+
+.tabela tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--tinta-2);
+}
+
+/* --------------------------------------------------------------- estados */
+
+.vazio {
+  padding: 40px 22px;
+  text-align: center;
+  color: var(--tinta-2);
+  font-size: 14px;
+}
+
+.nota {
+  margin-top: 20px;
+  font-size: 12px;
+  color: var(--tinta-suave);
+  line-height: 1.6;
+}
+
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .campo, .campo-modelo { flex: 1 1 100%; }
+  .cartao { padding: 16px; }
+}

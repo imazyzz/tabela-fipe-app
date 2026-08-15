@@ -1,0 +1,12 @@
+# O dataset original no HuggingFace rastreia csv/parquet via Git LFS:
+#
+#   *.csv     filter=lfs diff=lfs merge=lfs -text
+#   *.parquet filter=lfs diff=lfs merge=lfs -text
+#
+# Aqui as regras estao desligadas de proposito. So os dumps mensais de
+# fipex/2026/ sao versionados (~5 MB cada, 47 MB no total), e blob comum sai
+# mais barato que gastar a cota de LFS do GitHub com eles. Os consolidados
+# ficam no .gitignore da raiz e vem pelo ./fetch_fipex.sh.
+#
+# fipex/.lfsconfig aponta para o endpoint LFS do HuggingFace e fica inerte
+# enquanto nenhum arquivo estiver marcado com filter=lfs.
