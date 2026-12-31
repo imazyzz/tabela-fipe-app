@@ -21,6 +21,14 @@ Each line follows a **model year**. The horizontal axis shows the **reference mo
 
 The filters submit a GET form, so you can bookmark the result. Next.js renders the SVG and table on the server. With JavaScript enabled, focus the chart and use the arrow keys to inspect individual months. The [web guide](web/README.md) covers deployment and keyboard controls.
 
+## System design
+
+[![The Python loader builds two PostgreSQL datasets from fipeX. Next.js queries the history for the chart and the latest month for the headline price.](docs/readme/system-design.svg)](docs/readme/system-design.svg)
+
+**Why store the latest month twice?** The chart needs every available month for the selected model years. The headline needs one price from the latest reference month. Building a [materialized view](sql/04_indexes.sql) during import lets the [web queries](web/src/queries/historico.ts) look up that price directly. The trade-off is extra storage and a rebuild when new prices arrive.
+
+**How does the chart stay in order?** The [primary key](sql/01_schema.sql) starts with vehicle ID and model year, followed by reference year and month. That order matches the filters and the chart’s time axis, so PostgreSQL can read each series in chronological order through the same index.
+
 ## Run locally
 
 Use a fresh checkout, Docker with Compose, Bash, curl, Python 3.11+ with venv, and Node.js 24 with npm. The Compose project uses port `5433`, container `fipe-postgres` and volume `fipe_pgdata`. Start with those names and the port available. The download takes about 2 GB, plus space for PostgreSQL and the build.
